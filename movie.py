@@ -27,8 +27,11 @@ df = load_data()
 # ---------- Custom CSS (React-style) ----------
 st.markdown("""
 <style>
-body {
-    background-color: #0f172a;
+[data-testid="stAppViewContainer"] {
+    background-color: #0f172a !important;
+}
+[data-testid="stHeader"] {
+    background: transparent !important;
 }
 .card {
     background: #1e293b;
@@ -115,11 +118,16 @@ st.markdown("<div class='card'>", unsafe_allow_html=True)
 st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+st.info("💡 Try searching for: **Inception**, **Shutter Island**, **The Matrix**, or **Interstellar**")
 
-if st.button("🔍 Analyze Sentiment"):
+with st.form("search_form", border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g. Inception"
+    )
+    submit_button = st.form_submit_button("🔍 Analyze Sentiment", use_container_width=True)
+
+if submit_button:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -188,10 +196,10 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 # Overall sentiment logic
                 if pos_count > neg_count and pos_count >= neu_count:
-                    st.markdown("<div class='result-positive'>😊 Overall Positive</div>", unsafe_allow_html=True)
+                    st.markdown("<div class='result-positive' role='status' aria-live='polite'><span role='img' aria-label='happy face'>😊</span> Overall Positive</div>", unsafe_allow_html=True)
                 elif neg_count > pos_count and neg_count >= neu_count:
-                    st.markdown("<div class='result-negative'>☹️ Overall Negative</div>", unsafe_allow_html=True)
+                    st.markdown("<div class='result-negative' role='status' aria-live='polite'><span role='img' aria-label='sad face'>☹️</span> Overall Negative</div>", unsafe_allow_html=True)
                 else:
-                    st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
+                    st.markdown("<div class='result-neutral' role='status' aria-live='polite'><span role='img' aria-label='neutral face'>😐</span> Overall Neutral</div>", unsafe_allow_html=True)
 
 st.markdown("</div>", unsafe_allow_html=True)
