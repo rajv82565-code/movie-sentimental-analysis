@@ -1,0 +1,3 @@
+## 2025-03-07 - Streamlit Form and Accessibility
+**Learning:** Wrapping Streamlit inputs and buttons in an `st.form` is the standard way to enable "Enter to submit" functionality, which aligns with user expectations for search-like interfaces. Additionally, using `st.markdown` with `role="status"` and `aria-live="polite"` is crucial for making dynamic content updates accessible to screen reader users in Streamlit apps.
+**Action:** Always prefer `st.form` for multi-input or search-like interactions to provide a smoother keyboard experience, and use ARIA live regions for all dynamic output areas.
