@@ -1,0 +1,3 @@
+## 2025-05-15 - Streamlit "Enter to Submit" Pattern
+**Learning:** In Streamlit, native text inputs outside of a form do not trigger any action when the "Enter" key is pressed. This contradicts standard web behavior and user expectations for search fields. Wrapping the input and submit button in an `st.form` (with `border=False` to maintain layout) restores this expected behavior, significantly improving accessibility for keyboard users and general UX fluidity.
+**Action:** Always wrap search-like inputs and their corresponding action buttons in a `st.form` in Streamlit applications to enable "Enter to submit".
