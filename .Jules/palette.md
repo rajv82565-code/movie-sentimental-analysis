@@ -1,0 +1,3 @@
+## 2025-03-15 - Streamlit Isolated Containers and HTML Wrapping
+**Learning:** Streamlit's `st.markdown` wraps each call in an isolated container in the DOM. Attempting to wrap multiple Streamlit widget calls or markdown blocks in a custom HTML tag (e.g., `<div role='status'>`) by splitting the opening and closing tags across separate `st.markdown` calls results in broken HTML, as the browser automatically closes the opening tag within its isolated container.
+**Action:** Apply accessibility attributes like `role='status'` and `aria-live='polite'` directly to the outermost HTML element within a single `st.markdown` call that contains the dynamic content, or ensure each block of markdown is a self-contained semantic unit.
