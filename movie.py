@@ -116,10 +116,11 @@ st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", uns
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
 movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
+    "✍️ Enter a Movie Name",
+    placeholder="e.g., Inception, The Matrix, Forrest Gump"
 )
 
-if st.button("🔍 Analyze Sentiment"):
+if st.button("🔍 Analyze Sentiment", help="Search the dataset for reviews of this movie and analyze their sentiment."):
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -129,6 +130,7 @@ if st.button("🔍 Analyze Sentiment"):
             
             if len(relevant_reviews) == 0:
                 st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
+                st.info("Try searching for movies like: Shutter Island, Inception, Forrest Gump, or The Matrix.")
             else:
                 reviews_text = relevant_reviews['review'].tolist()
                 
@@ -157,7 +159,7 @@ if st.button("🔍 Analyze Sentiment"):
                 total = len(reviews_text)
                 
                 st.markdown(f"### Results for '**{movie_name}**'")
-                st.write(f"Found exactly {total} review(s) mentioning this movie.")
+                st.markdown(f"<p role='status' aria-live='polite'>Found exactly {total} review(s) mentioning this movie.</p>", unsafe_allow_html=True)
                 
                 # Display Results
                 col1, col2, col3 = st.columns(3)
@@ -188,10 +190,10 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 # Overall sentiment logic
                 if pos_count > neg_count and pos_count >= neu_count:
-                    st.markdown("<div class='result-positive'>😊 Overall Positive</div>", unsafe_allow_html=True)
+                    st.markdown("<div class='result-positive' role='status' aria-live='polite'><span role='img' aria-label='positive emoji'>😊</span> Overall Positive</div>", unsafe_allow_html=True)
                 elif neg_count > pos_count and neg_count >= neu_count:
-                    st.markdown("<div class='result-negative'>☹️ Overall Negative</div>", unsafe_allow_html=True)
+                    st.markdown("<div class='result-negative' role='status' aria-live='polite'><span role='img' aria-label='negative emoji'>☹️</span> Overall Negative</div>", unsafe_allow_html=True)
                 else:
-                    st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
+                    st.markdown("<div class='result-neutral' role='status' aria-live='polite'><span role='img' aria-label='neutral emoji'>😐</span> Overall Neutral</div>", unsafe_allow_html=True)
 
 st.markdown("</div>", unsafe_allow_html=True)
