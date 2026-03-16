@@ -1,0 +1,3 @@
+## 2025-05-14 - Streamlit Accessibility and Form Patterns
+**Learning:** To make dynamic content screen-reader accessible in Streamlit, wrap output text in a complete HTML element (e.g., `<div role='status' aria-live='polite'>...</div>`) within a single `st.markdown` call. Splitting tags across calls breaks the HTML because Streamlit isolates each container. Also, using `st.form` to enable 'Enter to submit' can be done while preserving indentation of the main logic block by placing the analysis code after the `with st.form` block, which helps stay within the 50-line diff limit.
+**Action:** Always wrap status messages in a single `st.markdown` call with ARIA attributes and use the 'if submitted:' pattern outside the form block for localized diffs.
