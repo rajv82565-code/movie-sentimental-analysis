@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import re
+import html
 import nltk
 from nltk.corpus import stopwords
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -115,11 +116,17 @@ st.markdown("<div class='card'>", unsafe_allow_html=True)
 st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+st.info("💡 Try searching for movies like: **Inception**, **The Matrix**, or **Interstellar**")
 
-if st.button("🔍 Analyze Sentiment"):
+with st.form("search_form"):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g., Inception, The Matrix...",
+        help="Enter a movie title to see sentiment analysis of its reviews."
+    )
+    submit_button = st.form_submit_button("🔍 Analyze Sentiment", use_container_width=True)
+
+if submit_button:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -187,11 +194,12 @@ if st.button("🔍 Analyze Sentiment"):
                 st.markdown("<br>", unsafe_allow_html=True)
                 
                 # Overall sentiment logic
+                escaped_movie_name = html.escape(movie_name)
                 if pos_count > neg_count and pos_count >= neu_count:
-                    st.markdown("<div class='result-positive'>😊 Overall Positive</div>", unsafe_allow_html=True)
+                    st.markdown(f"<div class='result-positive' role='status' aria-live='polite'>😊 Overall Positive for {escaped_movie_name}</div>", unsafe_allow_html=True)
                 elif neg_count > pos_count and neg_count >= neu_count:
-                    st.markdown("<div class='result-negative'>☹️ Overall Negative</div>", unsafe_allow_html=True)
+                    st.markdown(f"<div class='result-negative' role='status' aria-live='polite'>☹️ Overall Negative for {escaped_movie_name}</div>", unsafe_allow_html=True)
                 else:
-                    st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
+                    st.markdown(f"<div class='result-neutral' role='status' aria-live='polite'>😐 Overall Neutral for {escaped_movie_name}</div>", unsafe_allow_html=True)
 
 st.markdown("</div>", unsafe_allow_html=True)
