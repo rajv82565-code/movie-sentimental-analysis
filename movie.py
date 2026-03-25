@@ -115,11 +115,19 @@ st.markdown("<div class='card'>", unsafe_allow_html=True)
 st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form(key="search_form", border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g. Inception",
+        help="Type a movie title to search for reviews in our database."
+    )
+    submit_button = st.form_submit_button(
+        "🔍 Analyze Sentiment",
+        use_container_width=True,
+        help="Search and analyze sentiment for the entered movie."
+    )
 
-if st.button("🔍 Analyze Sentiment"):
+if submit_button:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -128,7 +136,8 @@ if st.button("🔍 Analyze Sentiment"):
             relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
             
             if len(relevant_reviews) == 0:
-                st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
+                st.warning(f"No reviews found in the dataset for '{movie_name}'.")
+                st.info(f"Try searching for movies like: **Shutter Island**, **Forrest Gump**, **Inception**, **Pulp Fiction**, **Interstellar**, **The Matrix**, **Tenet**, **A Walk to Remember**, **The Godfather**, or **The Dark Knight**.")
             else:
                 reviews_text = relevant_reviews['review'].tolist()
                 
@@ -164,21 +173,21 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 with col1:
                     st.markdown(f"""
-                    <div class='stat-box'>
+                    <div class='stat-box' role='status' aria-live='polite'>
                         <div class='stat-label'>Positive</div>
                         <div class='stat-value' style='color: #86efac;'>{pos_count}</div>
                     </div>
                     """, unsafe_allow_html=True)
                 with col2:
                     st.markdown(f"""
-                    <div class='stat-box'>
+                    <div class='stat-box' role='status' aria-live='polite'>
                         <div class='stat-label'>Neutral</div>
                         <div class='stat-value' style='color: #e2e8f0;'>{neu_count}</div>
                     </div>
                     """, unsafe_allow_html=True)
                 with col3:
                     st.markdown(f"""
-                    <div class='stat-box'>
+                    <div class='stat-box' role='status' aria-live='polite'>
                         <div class='stat-label'>Negative</div>
                         <div class='stat-value' style='color: #fca5a5;'>{neg_count}</div>
                     </div>
@@ -188,10 +197,10 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 # Overall sentiment logic
                 if pos_count > neg_count and pos_count >= neu_count:
-                    st.markdown("<div class='result-positive'>😊 Overall Positive</div>", unsafe_allow_html=True)
+                    st.markdown("<div class='result-positive' role='alert'><span role='img' aria-label='Happy face'>😊</span> Overall Positive</div>", unsafe_allow_html=True)
                 elif neg_count > pos_count and neg_count >= neu_count:
-                    st.markdown("<div class='result-negative'>☹️ Overall Negative</div>", unsafe_allow_html=True)
+                    st.markdown("<div class='result-negative' role='alert'><span role='img' aria-label='Frowning face'>☹️</span> Overall Negative</div>", unsafe_allow_html=True)
                 else:
-                    st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
+                    st.markdown("<div class='result-neutral' role='alert'><span role='img' aria-label='Neutral face'>😐</span> Overall Neutral</div>", unsafe_allow_html=True)
 
 st.markdown("</div>", unsafe_allow_html=True)
