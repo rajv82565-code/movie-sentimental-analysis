@@ -110,16 +110,21 @@ except FileNotFoundError:
     st.stop()
 
 # ---------- UI ----------
-st.markdown("<div class='card'>", unsafe_allow_html=True)
-
 st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form("search_form", border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g. Inception, Shutter Island..."
+    )
+    submitted = st.form_submit_button(
+        "🔍 Analyze Sentiment",
+        use_container_width=True,
+        help="Search reviews for the entered movie"
+    )
 
-if st.button("🔍 Analyze Sentiment"):
+if submitted:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -128,7 +133,8 @@ if st.button("🔍 Analyze Sentiment"):
             relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
             
             if len(relevant_reviews) == 0:
-                st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
+                st.warning(f"No reviews found for '{movie_name}'.")
+                st.info("💡 **Try searching for:** Shutter Island, Forrest Gump, Inception, or The Matrix.")
             else:
                 reviews_text = relevant_reviews['review'].tolist()
                 
@@ -188,10 +194,8 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 # Overall sentiment logic
                 if pos_count > neg_count and pos_count >= neu_count:
-                    st.markdown("<div class='result-positive'>😊 Overall Positive</div>", unsafe_allow_html=True)
+                    st.markdown("<div class='result-positive'><span role='img' aria-label='Smiling face'>😊</span> Overall Positive</div>", unsafe_allow_html=True)
                 elif neg_count > pos_count and neg_count >= neu_count:
-                    st.markdown("<div class='result-negative'>☹️ Overall Negative</div>", unsafe_allow_html=True)
+                    st.markdown("<div class='result-negative'><span role='img' aria-label='Frowning face'>☹️</span> Overall Negative</div>", unsafe_allow_html=True)
                 else:
-                    st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
-
-st.markdown("</div>", unsafe_allow_html=True)
+                    st.markdown("<div class='result-neutral'><span role='img' aria-label='Neutral face'>😐</span> Overall Neutral</div>", unsafe_allow_html=True)
