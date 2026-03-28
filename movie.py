@@ -115,11 +115,15 @@ st.markdown("<div class='card'>", unsafe_allow_html=True)
 st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form(key="movie_search_form", border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g., Inception",
+        help="Type a movie name to see its review sentiment"
+    )
+    submitted = st.form_submit_button("🔍 Analyze Sentiment", use_container_width=True)
 
-if st.button("🔍 Analyze Sentiment"):
+if submitted:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -128,7 +132,15 @@ if st.button("🔍 Analyze Sentiment"):
             relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
             
             if len(relevant_reviews) == 0:
-                st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
+                st.warning(f"No reviews found in the dataset for '{movie_name}'.")
+                st.info(
+                    "💡 **Try searching for one of these popular movies in our dataset:**\n"
+                    "- Inception\n"
+                    "- The Matrix\n"
+                    "- The Godfather\n"
+                    "- Interstellar\n"
+                    "- Pulp Fiction"
+                )
             else:
                 reviews_text = relevant_reviews['review'].tolist()
                 
