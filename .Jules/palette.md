@@ -1,0 +1,3 @@
+## 2025-05-15 - Streamlit Form and Accessibility
+**Learning:** Using `st.form(..., border=False)` in Streamlit is a powerful micro-UX pattern to enable 'Enter to submit' functionality without introducing unwanted visual changes like borders or extra padding. Adding `role='status'` and `aria-live='polite'` to results containers ensures that screen reader users are notified when analysis completes in dynamic Streamlit apps.
+**Action:** Always wrap search/input groups in `st.form` to meet standard user expectations for keyboard navigation, and include ARIA roles for asynchronous-like DOM updates.
