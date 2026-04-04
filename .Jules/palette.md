@@ -1,0 +1,3 @@
+## 2025-04-04 - Accessible Streamlit Forms and Dynamic Results
+**Learning:** Streamlit's native `st.button` does not support the "Enter" key for submission, which is a common user expectation and an accessibility requirement. Wrapping inputs in `st.form` with `border=False` provides this functionality without changing the visual design. Additionally, dynamic results should be wrapped in an ARIA live region (`role='status' aria-live='polite'`) to ensure screen reader users are notified of updates.
+**Action:** Use `st.form` for all search/input modules and wrap result containers in ARIA live regions to improve accessibility and UX.
