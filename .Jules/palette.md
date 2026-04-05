@@ -1,0 +1,3 @@
+## 2026-04-05 - [Accessibility & Interaction in Streamlit]
+**Learning:** Streamlit accessibility can be improved by wrapping dynamic content in semantic HTML elements with `role='status'` and `aria-live='polite'`. However, these must be within a single `st.markdown` call because Streamlit wraps each call in a separate `div`, which can break HTML structure if tags are split across calls.
+**Action:** Always use a single `st.markdown` block for related HTML elements or ensure each block contains complete, valid HTML. Use `st.form` to provide 'Enter to submit' functionality for search inputs, which also automatically adds a hint for keyboard users.
