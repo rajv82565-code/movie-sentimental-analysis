@@ -1,0 +1,3 @@
+## 2025-05-22 - Improving Streamlit Search Interaction and Accessibility
+**Learning:** Streamlit applications often default to a layout where search bars and results lack standard accessibility features like 'Enter to submit' and ARIA status regions. Additionally, custom CSS for dark themes can cause contrast issues that require explicit inline styling for results.
+**Action:** Always wrap search-like interactions in an `st.form` to enable keyboard submission. Use `html.escape()` for any user input rendered via `st.markdown(..., unsafe_allow_html=True)`. Provide helpful search suggestions when results are empty to improve discoverability.
