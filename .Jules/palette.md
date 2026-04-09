@@ -1,0 +1,3 @@
+## 2025-04-09 - Enhancing Streamlit Search UX and Accessibility
+**Learning:** Enabling 'Enter to submit' in Streamlit significantly improves the "search" feel. This is best achieved by wrapping input widgets in `st.form(..., border=False)` and using `st.form_submit_button`. Additionally, when rendering dynamic results using `st.markdown` with `unsafe_allow_html=True`, it is critical to sanitize user input with `html.escape()` and provide screen reader feedback using `role='status' aria-live='polite'`.
+**Action:** Always use `st.form` for search-like interfaces in Streamlit and wrap dynamic result summaries in ARIA-live containers.
