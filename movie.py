@@ -27,8 +27,9 @@ df = load_data()
 # ---------- Custom CSS (React-style) ----------
 st.markdown("""
 <style>
-body {
+[data-testid="stAppViewContainer"] {
     background-color: #0f172a;
+    color: #f8fafc;
 }
 .card {
     background: #1e293b;
@@ -85,6 +86,13 @@ body {
     font-size: 16px;
     color: #cbd5e1;
 }
+/* Improve Streamlit message visibility on dark theme */
+[data-testid="stNotification"] {
+    background-color: #334155 !important;
+}
+[data-testid="stNotification"] * {
+    color: #f1f5f9 !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -115,11 +123,15 @@ st.markdown("<div class='card'>", unsafe_allow_html=True)
 st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form("movie_search_form", border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g. Inception, The Matrix, Titanic",
+        help="Search for movie titles to see their review sentiment analysis."
+    )
+    submitted = st.form_submit_button("🔍 Analyze Sentiment", use_container_width=True)
 
-if st.button("🔍 Analyze Sentiment"):
+if submitted:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -128,7 +140,8 @@ if st.button("🔍 Analyze Sentiment"):
             relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
             
             if len(relevant_reviews) == 0:
-                st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
+                st.warning(f"No reviews found in the dataset for '{movie_name}'.")
+                st.info("💡 **Try searching for:**\n- Inception\n- The Matrix\n- Titanic\n- The Godfather\n- Shutter Island")
             else:
                 reviews_text = relevant_reviews['review'].tolist()
                 
