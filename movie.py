@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import re
+import html
 import nltk
 from nltk.corpus import stopwords
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -27,14 +28,22 @@ df = load_data()
 # ---------- Custom CSS (React-style) ----------
 st.markdown("""
 <style>
-body {
+[data-testid="stAppViewContainer"] {
     background-color: #0f172a;
+    color: #f1f5f9;
+}
+[data-testid="stHeader"] {
+    background: rgba(0,0,0,0);
+}
+[data-testid="stNotification"] p {
+    color: #f1f5f9 !important;
 }
 .card {
     background: #1e293b;
     padding: 25px;
     border-radius: 16px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    margin-bottom: 20px;
 }
 .title {
     text-align: center;
@@ -110,16 +119,22 @@ except FileNotFoundError:
     st.stop()
 
 # ---------- UI ----------
-st.markdown("<div class='card'>", unsafe_allow_html=True)
+st.markdown("""
+<div class='card'>
+    <div class='title'>🎬 Movie Review Sentiment Analysis</div>
+    <div class='subtitle'>NLP-based Polarity Detection</div>
+</div>
+""", unsafe_allow_html=True)
 
-st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
-st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
+with st.form(key='movie_search_form', border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g. Inception",
+        help="Enter a movie name to find and analyze its reviews"
+    )
+    submitted = st.form_submit_button("🔍 Analyze Sentiment", use_container_width=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
-
-if st.button("🔍 Analyze Sentiment"):
+if submitted:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -128,7 +143,11 @@ if st.button("🔍 Analyze Sentiment"):
             relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
             
             if len(relevant_reviews) == 0:
-                st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
+                escaped_movie = html.escape(movie_name)
+                st.warning(f"No reviews found in the dataset for '{escaped_movie}'.")
+                st.info("**Try one of these movies from our dataset:**\n"
+                        "- Shutter Island\n- Forrest Gump\n- Inception\n"
+                        "- Interstellar\n- The Matrix")
             else:
                 reviews_text = relevant_reviews['review'].tolist()
                 
@@ -156,7 +175,8 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 total = len(reviews_text)
                 
-                st.markdown(f"### Results for '**{movie_name}**'")
+                escaped_movie = html.escape(movie_name)
+                st.markdown(f"### Results for '**{escaped_movie}**'")
                 st.write(f"Found exactly {total} review(s) mentioning this movie.")
                 
                 # Display Results
@@ -194,4 +214,3 @@ if st.button("🔍 Analyze Sentiment"):
                 else:
                     st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
 
-st.markdown("</div>", unsafe_allow_html=True)
