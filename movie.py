@@ -27,8 +27,19 @@ df = load_data()
 # ---------- Custom CSS (React-style) ----------
 st.markdown("""
 <style>
-body {
+[data-testid="stAppViewContainer"] {
     background-color: #0f172a;
+    color: #f1f5f9;
+}
+[data-testid="stHeader"] {
+    background: rgba(0,0,0,0);
+}
+[data-testid="stNotification"] {
+    background-color: #1e293b !important;
+    border: 1px solid #334155 !important;
+}
+[data-testid="stNotification"] * {
+    color: #f1f5f9 !important;
 }
 .card {
     background: #1e293b;
@@ -115,20 +126,29 @@ st.markdown("<div class='card'>", unsafe_allow_html=True)
 st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form(key='movie_search_form', border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g., Shutter Island, Inception, Forrest Gump..."
+    )
+    submitted = st.form_submit_button("🔍 Analyze Sentiment", use_container_width=True)
 
-if st.button("🔍 Analyze Sentiment"):
+if submitted:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
         with st.spinner(f"Searching for reviews mentioning '{movie_name}'..."):
-            # Search dataset for reviews containing the movie name
-            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
+            # Search dataset for reviews containing the movie name (regex=False to handle special characters)
+            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False, regex=False)]
             
             if len(relevant_reviews) == 0:
                 st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
+                st.info("""
+                **Try searching for one of these movies from our dataset:**
+                *   Shutter Island, Forrest Gump, Inception, Pulp Fiction
+                *   Interstellar, The Matrix, Tenet, The Godfather
+                *   A Walk to Remember, The Dark Knight
+                """)
             else:
                 reviews_text = relevant_reviews['review'].tolist()
                 
