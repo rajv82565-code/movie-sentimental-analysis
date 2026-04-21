@@ -1,0 +1,3 @@
+## 2026-04-21 - Enhanced Search Accessibility and Robustness in Streamlit
+**Learning:** Using `st.form` with `border=False` provides a clean way to enable "Enter to submit" functionality in Streamlit apps without adding unnecessary visual clutter, significantly improving keyboard accessibility. Additionally, when performing substring searches on user input using pandas, setting `regex=False` is essential to prevent application crashes from special characters like parentheses.
+**Action:** Always wrap search inputs in `st.form` to support standard keyboard behaviors and ensure `regex=False` is used for user-provided search strings in pandas.
