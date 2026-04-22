@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import re
 import nltk
+import html
 from nltk.corpus import stopwords
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.naive_bayes import MultinomialNB
@@ -85,6 +86,14 @@ body {
     font-size: 16px;
     color: #cbd5e1;
 }
+/* Fix alert contrast in dark theme */
+[data-testid="stAlert"] {
+    background-color: #1e293b !important;
+    border: 1px solid #334155 !important;
+}
+[data-testid="stAlert"] * {
+    color: #f1f5f9 !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -115,20 +124,31 @@ st.markdown("<div class='card'>", unsafe_allow_html=True)
 st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form("movie_search_form", border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g. Inception, Pulp Fiction..."
+    )
+    submitted = st.form_submit_button("🔍 Analyze Sentiment", use_container_width=True)
 
-if st.button("🔍 Analyze Sentiment"):
+if submitted:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
         with st.spinner(f"Searching for reviews mentioning '{movie_name}'..."):
             # Search dataset for reviews containing the movie name
-            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
+            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False, regex=False)]
             
             if len(relevant_reviews) == 0:
-                st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
+                st.warning(f"No reviews found in the dataset for '{movie_name}'.")
+                st.info("""
+                **Try searching for these movies available in our dataset:**
+                * 🔍 Shutter Island
+                * 🔍 Forrest Gump
+                * 🔍 Inception
+                * 🔍 Pulp Fiction
+                * 🔍 Interstellar
+                """)
             else:
                 reviews_text = relevant_reviews['review'].tolist()
                 
@@ -156,42 +176,39 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 total = len(reviews_text)
                 
-                st.markdown(f"### Results for '**{movie_name}**'")
-                st.write(f"Found exactly {total} review(s) mentioning this movie.")
-                
-                # Display Results
-                col1, col2, col3 = st.columns(3)
-                
-                with col1:
-                    st.markdown(f"""
-                    <div class='stat-box'>
-                        <div class='stat-label'>Positive</div>
-                        <div class='stat-value' style='color: #86efac;'>{pos_count}</div>
-                    </div>
-                    """, unsafe_allow_html=True)
-                with col2:
-                    st.markdown(f"""
-                    <div class='stat-box'>
-                        <div class='stat-label'>Neutral</div>
-                        <div class='stat-value' style='color: #e2e8f0;'>{neu_count}</div>
-                    </div>
-                    """, unsafe_allow_html=True)
-                with col3:
-                    st.markdown(f"""
-                    <div class='stat-box'>
-                        <div class='stat-label'>Negative</div>
-                        <div class='stat-value' style='color: #fca5a5;'>{neg_count}</div>
-                    </div>
-                    """, unsafe_allow_html=True)
-                
-                st.markdown("<br>", unsafe_allow_html=True)
-                
                 # Overall sentiment logic
                 if pos_count > neg_count and pos_count >= neu_count:
-                    st.markdown("<div class='result-positive'>😊 Overall Positive</div>", unsafe_allow_html=True)
+                    sentiment_msg = "😊 Overall Positive"
+                    sentiment_class = "result-positive"
                 elif neg_count > pos_count and neg_count >= neu_count:
-                    st.markdown("<div class='result-negative'>☹️ Overall Negative</div>", unsafe_allow_html=True)
+                    sentiment_msg = "☹️ Overall Negative"
+                    sentiment_class = "result-negative"
                 else:
-                    st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
+                    sentiment_msg = "😐 Overall Neutral"
+                    sentiment_class = "result-neutral"
+
+                # Wrap results in a status region for screen readers
+                safe_movie_name = html.escape(movie_name)
+                st.markdown(f"""
+                <div role="status" aria-live="polite">
+                    <h3 style="color: #38bdf8;">Results for '<strong>{safe_movie_name}</strong>'</h3>
+                    <p>Found exactly {total} review(s) mentioning this movie.</p>
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                        <div class='stat-box' style="flex: 1;">
+                            <div class='stat-label'>Positive</div>
+                            <div class='stat-value' style='color: #86efac;'>{pos_count}</div>
+                        </div>
+                        <div class='stat-box' style="flex: 1;">
+                            <div class='stat-label'>Neutral</div>
+                            <div class='stat-value' style='color: #e2e8f0;'>{neu_count}</div>
+                        </div>
+                        <div class='stat-box' style="flex: 1;">
+                            <div class='stat-label'>Negative</div>
+                            <div class='stat-value' style='color: #fca5a5;'>{neg_count}</div>
+                        </div>
+                    </div>
+                    <div class='{sentiment_class}'>{sentiment_msg}</div>
+                </div>
+                """, unsafe_allow_html=True)
 
 st.markdown("</div>", unsafe_allow_html=True)
