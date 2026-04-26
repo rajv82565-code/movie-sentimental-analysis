@@ -1,0 +1,3 @@
+## 2025-05-14 - Accessible Live Regions in Streamlit
+**Learning:** Streamlit renders each component (`st.markdown`, `st.write`, etc.) into its own separate container in the DOM. This means you cannot wrap multiple Streamlit calls in an opening and closing HTML tag (like `<div role='status'>...</div>`) across separate calls, as the framework/browser will auto-close the tag, breaking accessibility features like ARIA live regions.
+**Action:** To implement a functional accessible live region that contains multiple elements, consolidate the entire content into a single `st.markdown(..., unsafe_allow_html=True)` call using raw HTML and CSS (e.g., flexbox) for layout.
