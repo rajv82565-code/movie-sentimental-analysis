@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import re
 import nltk
+import html
 from nltk.corpus import stopwords
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.naive_bayes import MultinomialNB
@@ -115,17 +116,20 @@ st.markdown("<div class='card'>", unsafe_allow_html=True)
 st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form("movie_search_form", border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g., Inception, The Matrix..."
+    )
+    submitted = st.form_submit_button("🔍 Analyze Sentiment")
 
-if st.button("🔍 Analyze Sentiment"):
+if submitted:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
         with st.spinner(f"Searching for reviews mentioning '{movie_name}'..."):
             # Search dataset for reviews containing the movie name
-            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
+            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False, regex=False)]
             
             if len(relevant_reviews) == 0:
                 st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
@@ -156,8 +160,12 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 total = len(reviews_text)
                 
-                st.markdown(f"### Results for '**{movie_name}**'")
-                st.write(f"Found exactly {total} review(s) mentioning this movie.")
+                st.markdown(f"""
+                <div role="status" aria-live="polite">
+                    <h3>Results for '<strong>{html.escape(movie_name)}</strong>'</h3>
+                    <p>Found exactly {total} review(s) mentioning this movie.</p>
+                </div>
+                """, unsafe_allow_html=True)
                 
                 # Display Results
                 col1, col2, col3 = st.columns(3)
