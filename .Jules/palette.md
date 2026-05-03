@@ -1,0 +1,3 @@
+## 2026-05-03 - Streamlit Search UX and Accessibility
+**Learning:** In Streamlit, substring searches using `pandas.Series.str.contains` can crash the application if user input contains unescaped regex special characters (like parentheses). Disabling regex with `regex=False` is a robust way to prevent these crashes in search features. Additionally, wrapping search widgets in `st.form` with `border=False` provides a seamless "Enter to submit" micro-UX without altering the visual design.
+**Action:** Always disable regex in pandas string searches unless explicitly required, and use `st.form` for search inputs to improve keyboard accessibility.
