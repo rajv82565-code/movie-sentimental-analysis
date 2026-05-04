@@ -1,0 +1,3 @@
+## 2025-05-14 - [Streamlit Accessibility and XSS Protection]
+**Learning:** In Streamlit, when implementing accessible live regions with `role='status'`, if multi-column layouts are required for the content, use raw HTML with flexbox styling inside the `st.markdown` call instead of `st.columns`. This ensures the region remains a single contiguous DOM element that screen readers can reliably monitor. Additionally, user-provided strings must be sanitized using `html.escape()` when being interpolated into `st.markdown` calls with `unsafe_allow_html=True` to prevent XSS vulnerabilities.
+**Action:** Use raw HTML/CSS for complex layouts within ARIA-live regions in Streamlit, and always escape user input in `st.markdown`.
