@@ -2,9 +2,10 @@ import streamlit as st
 import pandas as pd
 import re
 import nltk
+import pickle
 from nltk.corpus import stopwords
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.naive_bayes import MultinomialNB
+from sklearn.feature_extraction.text import TfidfVectorizer  # noqa: F401
+from sklearn.naive_bayes import MultinomialNB  # noqa: F401
 
 nltk.download('stopwords')
 
@@ -99,7 +100,6 @@ def clean_text(text):
     return ' '.join(text)
 
 # ---------- Load Model and Vectorizer ----------
-import pickle
 try:
     with open("model.pkl", "rb") as f:
         model = pickle.load(f)
@@ -115,11 +115,13 @@ st.markdown("<div class='card'>", unsafe_allow_html=True)
 st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form(key="movie_search_form", border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name", placeholder="e.g. Inception, Titanic, The Godfather"
+    )
+    submitted = st.form_submit_button("🔍 Analyze Sentiment", use_container_width=True)
 
-if st.button("🔍 Analyze Sentiment"):
+if submitted:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
