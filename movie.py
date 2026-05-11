@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import re
+import html
 import nltk
 from nltk.corpus import stopwords
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -115,17 +116,17 @@ st.markdown("<div class='card'>", unsafe_allow_html=True)
 st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form(key='movie_search_form', border=False):
+    movie_name = st.text_input("✍️ Enter a Movie Name", placeholder="e.g. Inception, The Matrix...")
+    submitted = st.form_submit_button("🔍 Analyze Sentiment", use_container_width=True)
 
-if st.button("🔍 Analyze Sentiment"):
+if submitted:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
         with st.spinner(f"Searching for reviews mentioning '{movie_name}'..."):
             # Search dataset for reviews containing the movie name
-            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
+            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False, regex=False)]
             
             if len(relevant_reviews) == 0:
                 st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
@@ -156,7 +157,8 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 total = len(reviews_text)
                 
-                st.markdown(f"### Results for '**{movie_name}**'")
+                safe_movie = html.escape(movie_name)
+                st.markdown(f"<div role='status' aria-live='polite'><h3>Results for '<strong>{safe_movie}</strong>'</h3>", unsafe_allow_html=True)
                 st.write(f"Found exactly {total} review(s) mentioning this movie.")
                 
                 # Display Results
@@ -188,10 +190,11 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 # Overall sentiment logic
                 if pos_count > neg_count and pos_count >= neu_count:
-                    st.markdown("<div class='result-positive'>😊 Overall Positive</div>", unsafe_allow_html=True)
+                    sentiment_html = "<div class='result-positive'>😊 Overall Positive</div>"
                 elif neg_count > pos_count and neg_count >= neu_count:
-                    st.markdown("<div class='result-negative'>☹️ Overall Negative</div>", unsafe_allow_html=True)
+                    sentiment_html = "<div class='result-negative'>☹️ Overall Negative</div>"
                 else:
-                    st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
+                    sentiment_html = "<div class='result-neutral'>😐 Overall Neutral</div>"
+                st.markdown(f"{sentiment_html}</div>", unsafe_allow_html=True)
 
 st.markdown("</div>", unsafe_allow_html=True)
