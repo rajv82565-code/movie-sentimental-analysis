@@ -112,14 +112,17 @@ except FileNotFoundError:
 # ---------- UI ----------
 st.markdown("<div class='card'>", unsafe_allow_html=True)
 
-st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
+st.markdown("<h1 class='title'>🎬 Movie Review Sentiment Analysis</h1>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form(key='movie_search', border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g. Inception, Shutter Island..."
+    )
+    submitted = st.form_submit_button("🔍 Analyze Sentiment", use_container_width=True)
 
-if st.button("🔍 Analyze Sentiment"):
+if submitted:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -130,6 +133,7 @@ if st.button("🔍 Analyze Sentiment"):
             if len(relevant_reviews) == 0:
                 st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
             else:
+                st.markdown("<div role='status' aria-live='polite'>", unsafe_allow_html=True)
                 reviews_text = relevant_reviews['review'].tolist()
                 
                 # Transform data and predict probabilities
@@ -193,5 +197,6 @@ if st.button("🔍 Analyze Sentiment"):
                     st.markdown("<div class='result-negative'>☹️ Overall Negative</div>", unsafe_allow_html=True)
                 else:
                     st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
+                st.markdown("</div>", unsafe_allow_html=True)
 
 st.markdown("</div>", unsafe_allow_html=True)
