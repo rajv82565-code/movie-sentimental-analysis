@@ -110,22 +110,23 @@ except FileNotFoundError:
     st.stop()
 
 # ---------- UI ----------
-st.markdown("<div class='card'>", unsafe_allow_html=True)
+st.markdown("<h1 class='title'>🎬 Movie Review Sentiment Analysis</h1>", unsafe_allow_html=True)
+st.markdown("<h2 class='subtitle'>NLP-based Polarity Detection</h2><br>", unsafe_allow_html=True)
 
-st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
-st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
+with st.form(key='movie_search_form', border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g., Inception, The Matrix"
+    )
+    submitted = st.form_submit_button("🔍 Analyze Sentiment", use_container_width=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
-
-if st.button("🔍 Analyze Sentiment"):
+if submitted:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
         with st.spinner(f"Searching for reviews mentioning '{movie_name}'..."):
             # Search dataset for reviews containing the movie name
-            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
+            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False, regex=False)]
             
             if len(relevant_reviews) == 0:
                 st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
@@ -194,4 +195,3 @@ if st.button("🔍 Analyze Sentiment"):
                 else:
                     st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
 
-st.markdown("</div>", unsafe_allow_html=True)
