@@ -1,0 +1,3 @@
+## 2026-05-22 - [Streamlit HTML Wrapping Limitation]
+**Learning:** In Streamlit, individual `st.markdown` calls do not persist unclosed HTML tags across other widget calls. Each `st.markdown` call is rendered in its own container, causing any open tags (like `<div class='card'>`) to be automatically closed by the browser within that container, leading to layout glitches (e.g., an empty styled box at the top).
+**Action:** Avoid using `st.markdown` to wrap Streamlit widgets in custom HTML containers. Instead, use native Streamlit layout components like `st.container` or `st.expander`, or apply styles directly to elements if possible.
