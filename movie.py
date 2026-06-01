@@ -1,3 +1,4 @@
+import html
 import streamlit as st
 import pandas as pd
 import re
@@ -27,20 +28,30 @@ df = load_data()
 # ---------- Custom CSS (React-style) ----------
 st.markdown("""
 <style>
-body {
+[data-testid="stAppViewContainer"] {
     background-color: #0f172a;
 }
-.card {
+[data-testid="stAppViewContainer"] {
+    color: #f1f5f9;
+}
+[data-testid="stForm"] {
     background: #1e293b;
     padding: 25px;
     border-radius: 16px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    border: 1px solid #334155;
+}
+div[data-testid="stFormSubmitButton"] button {
+    background-color: #38bdf8 !important;
+    color: #0f172a !important;
+    border: none !important;
 }
 .title {
     text-align: center;
     font-size: 36px;
     font-weight: 700;
     color: #38bdf8;
+    margin-top: 0;
 }
 .subtitle {
     text-align: center;
@@ -110,20 +121,22 @@ except FileNotFoundError:
     st.stop()
 
 # ---------- UI ----------
-st.markdown("<div class='card'>", unsafe_allow_html=True)
-
-st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
+st.markdown("<h1 class='title'>🎬 Movie Review Sentiment Analysis</h1>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form("movie_search_form", border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g., Inception, Shutter Island, The Matrix"
+    )
+    submit_button = st.form_submit_button("🔍 Analyze Sentiment", use_container_width=True)
 
-if st.button("🔍 Analyze Sentiment"):
+if submit_button:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
-        with st.spinner(f"Searching for reviews mentioning '{movie_name}'..."):
+        escaped_movie = html.escape(movie_name)
+        with st.spinner(f"Searching for reviews mentioning '{escaped_movie}'..."):
             # Search dataset for reviews containing the movie name
             relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
             
@@ -156,7 +169,10 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 total = len(reviews_text)
                 
-                st.markdown(f"### Results for '**{movie_name}**'")
+                st.markdown(
+                    f"<div role='status'><h2 style='font-size: 1.5rem;'>Results for '<strong>{escaped_movie}</strong>'</h2></div>",
+                    unsafe_allow_html=True
+                )
                 st.write(f"Found exactly {total} review(s) mentioning this movie.")
                 
                 # Display Results
@@ -193,5 +209,3 @@ if st.button("🔍 Analyze Sentiment"):
                     st.markdown("<div class='result-negative'>☹️ Overall Negative</div>", unsafe_allow_html=True)
                 else:
                     st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
-
-st.markdown("</div>", unsafe_allow_html=True)
