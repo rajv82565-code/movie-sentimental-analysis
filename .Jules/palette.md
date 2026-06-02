@@ -1,0 +1,3 @@
+## 2025-06-02 - [Streamlit Search UX & Accessibility]
+**Learning:** Using `st.form(..., border=False)` in Streamlit allows for "Enter to submit" functionality without introducing unwanted visual borders around search components. Additionally, converting decorative `div` titles to semantic `h1` tags significantly improves the accessibility tree for screen readers while maintaining visual style through CSS.
+**Action:** Always wrap single-input search fields in an `st.form` to meet user expectations for keyboard interactions, and prioritize semantic heading tags over styled `div`s for application titles.
