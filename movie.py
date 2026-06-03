@@ -2,9 +2,10 @@ import streamlit as st
 import pandas as pd
 import re
 import nltk
+import pickle
 from nltk.corpus import stopwords
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.naive_bayes import MultinomialNB
+from sklearn.feature_extraction.text import TfidfVectorizer # noqa: F401
+from sklearn.naive_bayes import MultinomialNB # noqa: F401
 
 nltk.download('stopwords')
 
@@ -27,8 +28,9 @@ df = load_data()
 # ---------- Custom CSS (React-style) ----------
 st.markdown("""
 <style>
-body {
+[data-testid="stAppViewContainer"] {
     background-color: #0f172a;
+    color: #f1f5f9;
 }
 .card {
     background: #1e293b;
@@ -41,10 +43,12 @@ body {
     font-size: 36px;
     font-weight: 700;
     color: #38bdf8;
+    margin-top: 0;
 }
 .subtitle {
     text-align: center;
     color: #cbd5f5;
+    margin-bottom: 0;
 }
 .result-positive {
     background: #14532d;
@@ -77,6 +81,11 @@ body {
     text-align: center;
     margin: 10px 0;
 }
+div[data-testid="stFormSubmitButton"] button {
+    background-color: #38bdf8 !important;
+    color: #0f172a !important;
+    border: none !important;
+}
 .stat-value {
     font-size: 32px;
     font-weight: 700;
@@ -99,7 +108,6 @@ def clean_text(text):
     return ' '.join(text)
 
 # ---------- Load Model and Vectorizer ----------
-import pickle
 try:
     with open("model.pkl", "rb") as f:
         model = pickle.load(f)
@@ -110,16 +118,18 @@ except FileNotFoundError:
     st.stop()
 
 # ---------- UI ----------
-st.markdown("<div class='card'>", unsafe_allow_html=True)
 
-st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
-st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
+st.markdown("<h1 class='title'>🎬 Movie Review Sentiment Analysis</h1>", unsafe_allow_html=True)
+st.markdown("<p class='subtitle'>NLP-based Polarity Detection</p><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form("movie_search", border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g. Inception, Shutter Island"
+    )
+    submit_button = st.form_submit_button("🔍 Analyze Sentiment")
 
-if st.button("🔍 Analyze Sentiment"):
+if submit_button:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -193,5 +203,3 @@ if st.button("🔍 Analyze Sentiment"):
                     st.markdown("<div class='result-negative'>☹️ Overall Negative</div>", unsafe_allow_html=True)
                 else:
                     st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
-
-st.markdown("</div>", unsafe_allow_html=True)
