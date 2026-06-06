@@ -41,6 +41,7 @@ body {
     font-size: 36px;
     font-weight: 700;
     color: #38bdf8;
+    margin-top: 0;
 }
 .subtitle {
     text-align: center;
@@ -110,16 +111,17 @@ except FileNotFoundError:
     st.stop()
 
 # ---------- UI ----------
-st.markdown("<div class='card'>", unsafe_allow_html=True)
-
-st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
+st.markdown("<h1 class='title'>🎬 Movie Review Sentiment Analysis</h1>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form("search_form", border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g., Inception, Shutter Island"
+    )
+    submit_button = st.form_submit_button("🔍 Analyze Sentiment", use_container_width=True)
 
-if st.button("🔍 Analyze Sentiment"):
+if submit_button:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -194,4 +196,3 @@ if st.button("🔍 Analyze Sentiment"):
                 else:
                     st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
 
-st.markdown("</div>", unsafe_allow_html=True)

@@ -1,0 +1,3 @@
+## 2026-06-06 - [Streamlit HTML Container Isolation]
+**Learning:** In Streamlit, individual `st.markdown` calls render in separate DOM containers. Unclosed HTML tags (like `<div class='card'>`) are automatically closed by the browser within that container, preventing them from wrapping subsequent widgets and causing unintended layout artifacts.
+**Action:** Avoid using multiple `st.markdown` calls to wrap content in custom HTML. Instead, use a single `st.markdown` if the content is static, or use Streamlit's native container components (`st.container`) and target them with CSS if styling is needed.
