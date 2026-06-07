@@ -1,0 +1,3 @@
+## 2026-06-07 - [Streamlit UX & Accessibility Patterns]
+**Learning:** In Streamlit, "Enter to submit" for text inputs is only available when wrapped in an `st.form`. To maintain a clean UI, `border=False` can be used on the form. Additionally, custom background colors should target `[data-testid="stAppViewContainer"]` to override framework defaults effectively. Accessibility for dynamic results can be achieved by wrapping status messages in a `div` with `role="status"` and `aria-live="polite"` within an `st.markdown` call.
+**Action:** Use `st.form(border=False)` for search-like inputs and always include semantic headings and ARIA-live regions for interactive Streamlit apps.
