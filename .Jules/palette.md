@@ -1,0 +1,3 @@
+## 2025-05-22 - [Streamlit Search UX and Accessibility]
+**Learning:** Wrapping search inputs in `st.form(..., border=False)` and using `st.form_submit_button` provides a much smoother UX by enabling "Enter to submit" functionality without adding unwanted visual borders. Additionally, targeting `[data-testid="stAppViewContainer"]` for background colors ensures theme consistency across the entire app view.
+**Action:** Always prefer `st.form` for search or multi-input sections to provide standard web interaction patterns like keyboard submission. Use semantic heading tags (h1-h6) within `st.markdown` to maintain an accessible document outline.

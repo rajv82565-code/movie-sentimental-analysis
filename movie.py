@@ -27,16 +27,24 @@ df = load_data()
 # ---------- Custom CSS (React-style) ----------
 st.markdown("""
 <style>
-body {
+[data-testid="stAppViewContainer"] {
     background-color: #0f172a;
+    color: #f8fafc;
 }
-.card {
+[data-testid="stForm"] {
     background: #1e293b;
     padding: 25px;
     border-radius: 16px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    border: none;
+}
+div[data-testid="stFormSubmitButton"] button {
+    background-color: #38bdf8 !important;
+    color: #0f172a !important;
+    font-weight: 600 !important;
 }
 .title {
+    margin-top: 0;
     text-align: center;
     font-size: 36px;
     font-weight: 700;
@@ -110,16 +118,18 @@ except FileNotFoundError:
     st.stop()
 
 # ---------- UI ----------
-st.markdown("<div class='card'>", unsafe_allow_html=True)
+with st.form(key='search_form', border=False):
+    st.markdown("<h1 class='title'>🎬 Movie Review Sentiment Analysis</h1>", unsafe_allow_html=True)
+    st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
-st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g., Inception, Shutter Island"
+    )
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+    submit_button = st.form_submit_button("🔍 Analyze Sentiment")
 
-if st.button("🔍 Analyze Sentiment"):
+if submit_button:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -194,4 +204,3 @@ if st.button("🔍 Analyze Sentiment"):
                 else:
                     st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
 
-st.markdown("</div>", unsafe_allow_html=True)
