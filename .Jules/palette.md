@@ -1,0 +1,3 @@
+## 2026-06-10 - Streamlit Micro-UX & Accessibility
+**Learning:** In Streamlit applications, custom CSS targeting the `body` tag for background colors can be inconsistent due to the framework's internal container structure. Using the `[data-testid="stAppViewContainer"]` selector provides a more robust way to theme the entire viewport. Additionally, wrapping search inputs in `st.form(..., border=False)` is an "invisible" way to enable the standard "Enter to submit" behavior without altering the visual design of the page.
+**Action:** Always prefer `[data-testid="stAppViewContainer"]` for app-wide theme overrides and use `st.form` for any single-input search interactions to ensure keyboard accessibility.
