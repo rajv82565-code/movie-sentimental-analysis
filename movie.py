@@ -5,6 +5,7 @@ import nltk
 from nltk.corpus import stopwords
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.naive_bayes import MultinomialNB
+import html
 
 nltk.download('stopwords')
 
@@ -27,8 +28,12 @@ df = load_data()
 # ---------- Custom CSS (React-style) ----------
 st.markdown("""
 <style>
-body {
+[data-testid="stAppViewContainer"] {
     background-color: #0f172a;
+    color: #f8fafc;
+}
+[data-testid="stHeader"] {
+    background: rgba(0,0,0,0);
 }
 .card {
     background: #1e293b;
@@ -112,14 +117,17 @@ except FileNotFoundError:
 # ---------- UI ----------
 st.markdown("<div class='card'>", unsafe_allow_html=True)
 
-st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
+st.markdown("<h1 class='title' style='margin-top:0'>🎬 Movie Review Sentiment Analysis</h1>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form(key='search_form', border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g., Inception, Shutter Island"
+    )
+    submit = st.form_submit_button("🔍 Analyze Sentiment")
 
-if st.button("🔍 Analyze Sentiment"):
+if submit:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -142,7 +150,6 @@ if st.button("🔍 Analyze Sentiment"):
                 neu_count = 0
                 
                 # We have two classes: likely 0 is negative and 1 is positive
-                # Let's dynamically check classes just in case
                 pos_idx = list(model.classes_).index("positive")
                 neg_idx = list(model.classes_).index("negative")
                 
@@ -156,7 +163,8 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 total = len(reviews_text)
                 
-                st.markdown(f"### Results for '**{movie_name}**'")
+                safe_name = html.escape(movie_name)
+                st.markdown(f"<div role='status'>### Results for '<strong>{safe_name}</strong>'</div>", unsafe_allow_html=True)
                 st.write(f"Found exactly {total} review(s) mentioning this movie.")
                 
                 # Display Results
