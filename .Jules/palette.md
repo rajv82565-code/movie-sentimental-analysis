@@ -1,0 +1,3 @@
+## 2026-06-13 - [Streamlit Keyboard Accessibility & Layout Fix]
+**Learning:** Manual HTML <div> wrappers in Streamlit are often automatically closed by the browser within their individual container blocks, breaking layouts. Using `st.form` with `border=False` provides native "Enter to submit" functionality and a stable container for custom CSS targeting via `data-testid="stForm"`.
+**Action:** Use native Streamlit containers (`st.form`, `st.container`) for layout-critical styling instead of raw HTML wrappers, and always sanitize user-provided text with `html.escape` when using `unsafe_allow_html=True`.
