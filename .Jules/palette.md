@@ -1,0 +1,3 @@
+## 2025-06-15 - Streamlit Micro-UX & Accessibility
+**Learning:** In Streamlit apps, custom CSS targeting the 'body' tag for background-color is often overridden by the framework's internal styles; use the '[data-testid="stAppViewContainer"]' selector for persistent, theme-level background and text color styling. Additionally, for ARIA-live regions to be effective, the status text should be contained within a single `st.markdown` call, as separate widget calls are rendered in distinct containers.
+**Action:** Use specific data-testid selectors for theme styling and ensure ARIA-live status updates are atomic within a markdown block.
