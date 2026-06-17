@@ -1,10 +1,12 @@
+import html
 import streamlit as st
 import pandas as pd
 import re
 import nltk
 from nltk.corpus import stopwords
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.naive_bayes import MultinomialNB
+from sklearn.feature_extraction.text import TfidfVectorizer # noqa: F401
+from sklearn.naive_bayes import MultinomialNB # noqa: F401
+import pickle
 
 nltk.download('stopwords')
 
@@ -27,8 +29,12 @@ df = load_data()
 # ---------- Custom CSS (React-style) ----------
 st.markdown("""
 <style>
-body {
+[data-testid="stAppViewContainer"] {
     background-color: #0f172a;
+    color: #f8fafc;
+}
+[data-testid="stHeader"] {
+    background: rgba(0,0,0,0);
 }
 .card {
     background: #1e293b;
@@ -41,6 +47,7 @@ body {
     font-size: 36px;
     font-weight: 700;
     color: #38bdf8;
+    margin-top: 0;
 }
 .subtitle {
     text-align: center;
@@ -85,6 +92,15 @@ body {
     font-size: 16px;
     color: #cbd5e1;
 }
+div[data-testid="stFormSubmitButton"] button {
+    background-color: #38bdf8;
+    color: #0f172a;
+    font-weight: 700;
+}
+div[data-testid="stFormSubmitButton"] button:hover {
+    background-color: #7dd3fc;
+    color: #0f172a;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -99,7 +115,6 @@ def clean_text(text):
     return ' '.join(text)
 
 # ---------- Load Model and Vectorizer ----------
-import pickle
 try:
     with open("model.pkl", "rb") as f:
         model = pickle.load(f)
@@ -112,14 +127,17 @@ except FileNotFoundError:
 # ---------- UI ----------
 st.markdown("<div class='card'>", unsafe_allow_html=True)
 
-st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
+st.markdown("<h1 class='title'>🎬 Movie Review Sentiment Analysis</h1>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form(key='search_form', border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g., Inception, Shutter Island"
+    )
+    submit_button = st.form_submit_button("🔍 Analyze Sentiment")
 
-if st.button("🔍 Analyze Sentiment"):
+if submit_button:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -156,8 +174,14 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 total = len(reviews_text)
                 
-                st.markdown(f"### Results for '**{movie_name}**'")
-                st.write(f"Found exactly {total} review(s) mentioning this movie.")
+                # ARIA-live region for screen readers
+                safe_movie_name = html.escape(movie_name)
+                st.markdown(f"""
+                <div role="status" aria-live="polite" style="margin-bottom: 1rem;">
+                    <h3 style="margin: 0;">Results for '<strong>{safe_movie_name}</strong>'</h3>
+                    <p style="margin: 0;">Found exactly {total} review(s) mentioning this movie.</p>
+                </div>
+                """, unsafe_allow_html=True)
                 
                 # Display Results
                 col1, col2, col3 = st.columns(3)
