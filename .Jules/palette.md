@@ -1,0 +1,3 @@
+## 2025-05-15 - Improving Streamlit Search UX and Accessibility
+**Learning:** In Streamlit apps, using `st.form` is essential for providing a standard "Enter to submit" search experience, as standalone widgets don't trigger actions on Enter by default. Additionally, dynamic results should be wrapped in an ARIA-live region (`role='status'`) to ensure they are announced to screen reader users, but any user-provided content in these regions MUST be escaped to prevent XSS when using `unsafe_allow_html=True`.
+**Action:** Always wrap search inputs in `st.form` for better keyboard accessibility and use `html.escape()` for any user-controlled strings rendered via HTML markdown.
