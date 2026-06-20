@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import re
+import html
 import nltk
 from nltk.corpus import stopwords
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -27,8 +28,12 @@ df = load_data()
 # ---------- Custom CSS (React-style) ----------
 st.markdown("""
 <style>
-body {
+[data-testid="stAppViewContainer"] {
     background-color: #0f172a;
+    color: #f8fafc;
+}
+[data-testid="stHeader"] {
+    background: rgba(0,0,0,0);
 }
 .card {
     background: #1e293b;
@@ -41,6 +46,7 @@ body {
     font-size: 36px;
     font-weight: 700;
     color: #38bdf8;
+    margin-top: 0;
 }
 .subtitle {
     text-align: center;
@@ -85,6 +91,16 @@ body {
     font-size: 16px;
     color: #cbd5e1;
 }
+div[data-testid="stFormSubmitButton"] button {
+    background-color: #38bdf8;
+    color: #0f172a;
+    border: none;
+    font-weight: 600;
+}
+div[data-testid="stFormSubmitButton"] button:hover {
+    background-color: #7dd3fc;
+    color: #0f172a;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -112,52 +128,41 @@ except FileNotFoundError:
 # ---------- UI ----------
 st.markdown("<div class='card'>", unsafe_allow_html=True)
 
-st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
+st.markdown("<h1 class='title'>🎬 Movie Review Sentiment Analysis</h1>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form(key="search_form", border=False):
+    movie_name = st.text_input("✍️ Enter a Movie Name", placeholder="e.g., Inception, Shutter Island")
+    submit_button = st.form_submit_button("🔍 Analyze Sentiment")
 
-if st.button("🔍 Analyze Sentiment"):
+if submit_button:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
         with st.spinner(f"Searching for reviews mentioning '{movie_name}'..."):
-            # Search dataset for reviews containing the movie name
             relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
             
             if len(relevant_reviews) == 0:
-                st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
+                safe_movie = html.escape(movie_name)
+                st.markdown(f"<div role='status' style='background: #7f1d1d; padding: 10px; border-radius: 8px; color: #fecaca;'>No reviews found in the dataset for '<strong>{safe_movie}</strong>'. Please try another movie.</div>", unsafe_allow_html=True)
             else:
                 reviews_text = relevant_reviews['review'].tolist()
-                
-                # Transform data and predict probabilities
                 clean_reviews = [clean_text(r) for r in reviews_text]
                 vectors = vectorizer.transform(clean_reviews)
                 probs = model.predict_proba(vectors)
                 
-                pos_count = 0
-                neg_count = 0
-                neu_count = 0
-                
-                # We have two classes: likely 0 is negative and 1 is positive
-                # Let's dynamically check classes just in case
+                pos_count, neg_count, neu_count = 0, 0, 0
                 pos_idx = list(model.classes_).index("positive")
                 neg_idx = list(model.classes_).index("negative")
                 
                 for prob in probs:
-                    if prob[pos_idx] > 0.6:
-                        pos_count += 1
-                    elif prob[neg_idx] > 0.6:
-                        neg_count += 1
-                    else:
-                        neu_count += 1
+                    if prob[pos_idx] > 0.6: pos_count += 1
+                    elif prob[neg_idx] > 0.6: neg_count += 1
+                    else: neu_count += 1
                 
                 total = len(reviews_text)
-                
-                st.markdown(f"### Results for '**{movie_name}**'")
-                st.write(f"Found exactly {total} review(s) mentioning this movie.")
+                safe_movie = html.escape(movie_name)
+                st.markdown(f"<div role='status'><h3 style='margin-bottom: 0;'>Results for '<strong>{safe_movie}</strong>'</h3><p>Found exactly {total} review(s) mentioning this movie.</p></div>", unsafe_allow_html=True)
                 
                 # Display Results
                 col1, col2, col3 = st.columns(3)
