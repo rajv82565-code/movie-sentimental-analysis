@@ -1,10 +1,10 @@
 import streamlit as st
 import pandas as pd
 import re
+import html
+import pickle
 import nltk
 from nltk.corpus import stopwords
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.naive_bayes import MultinomialNB
 
 nltk.download('stopwords')
 
@@ -99,7 +99,6 @@ def clean_text(text):
     return ' '.join(text)
 
 # ---------- Load Model and Vectorizer ----------
-import pickle
 try:
     with open("model.pkl", "rb") as f:
         model = pickle.load(f)
@@ -112,20 +111,20 @@ except FileNotFoundError:
 # ---------- UI ----------
 st.markdown("<div class='card'>", unsafe_allow_html=True)
 
-st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
+st.markdown("<h1 class='title'>🎬 Movie Review Sentiment Analysis</h1>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form(key='search_form', border=False):
+    movie_name = st.text_input("✍️ Enter a Movie Name", placeholder="e.g. Inception, Shutter Island")
+    submit_button = st.form_submit_button("🔍 Analyze Sentiment")
 
-if st.button("🔍 Analyze Sentiment"):
+if submit_button:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
-        with st.spinner(f"Searching for reviews mentioning '{movie_name}'..."):
-            # Search dataset for reviews containing the movie name
-            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
+        escaped_movie_name = html.escape(movie_name)
+        with st.spinner(f"Searching for reviews mentioning '{escaped_movie_name}'..."):
+            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False, regex=False)]
             
             if len(relevant_reviews) == 0:
                 st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
@@ -155,9 +154,7 @@ if st.button("🔍 Analyze Sentiment"):
                         neu_count += 1
                 
                 total = len(reviews_text)
-                
-                st.markdown(f"### Results for '**{movie_name}**'")
-                st.write(f"Found exactly {total} review(s) mentioning this movie.")
+                st.markdown(f"<div role='status'><h3>Results for '<strong>{escaped_movie_name}</strong>'</h3><p>Found exactly {total} review(s) mentioning this movie.</p></div>", unsafe_allow_html=True)
                 
                 # Display Results
                 col1, col2, col3 = st.columns(3)

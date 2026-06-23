@@ -1,0 +1,3 @@
+## 2026-06-23 - [Streamlit UX/A11y Enhancements]
+**Learning:** In Streamlit, using 'st.form' not only groups widgets but also enables 'Enter to submit', which is a critical keyboard UX expectation. Additionally, sanitizing user input with 'html.escape' is essential when using 'unsafe_allow_html=True' to display user-provided strings (like search terms) to prevent XSS. Semantic HTML tags like 'h1' should be used for titles instead of generic 'div' for better screen reader navigation.
+**Action:** Always wrap search inputs in 'st.form', sanitize user-provided Markdown/HTML strings, and use semantic heading tags for page titles.
