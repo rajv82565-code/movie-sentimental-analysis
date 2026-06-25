@@ -3,8 +3,8 @@ import pandas as pd
 import re
 import nltk
 from nltk.corpus import stopwords
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.naive_bayes import MultinomialNB
+import pickle
+import html
 
 nltk.download('stopwords')
 
@@ -30,11 +30,12 @@ st.markdown("""
 body {
     background-color: #0f172a;
 }
-.card {
+[data-testid="stForm"] {
     background: #1e293b;
     padding: 25px;
     border-radius: 16px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    border: none;
 }
 .title {
     text-align: center;
@@ -85,6 +86,13 @@ body {
     font-size: 16px;
     color: #cbd5e1;
 }
+.no-results {
+    background: #450a0a;
+    padding: 15px;
+    border-radius: 12px;
+    color: #fecaca;
+    border: 1px solid #991b1b;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -99,7 +107,6 @@ def clean_text(text):
     return ' '.join(text)
 
 # ---------- Load Model and Vectorizer ----------
-import pickle
 try:
     with open("model.pkl", "rb") as f:
         model = pickle.load(f)
@@ -110,25 +117,31 @@ except FileNotFoundError:
     st.stop()
 
 # ---------- UI ----------
-st.markdown("<div class='card'>", unsafe_allow_html=True)
-
 st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form("search_form", border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g., Inception, Shutter Island"
+    )
+    submitted = st.form_submit_button("🔍 Analyze Sentiment")
 
-if st.button("🔍 Analyze Sentiment"):
+if submitted:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
-        with st.spinner(f"Searching for reviews mentioning '{movie_name}'..."):
+        escaped_name = html.escape(movie_name)
+        with st.spinner(f"Searching for reviews mentioning '{escaped_name}'..."):
             # Search dataset for reviews containing the movie name
-            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
+            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False, regex=False)]
             
             if len(relevant_reviews) == 0:
-                st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
+                st.markdown(f"""
+                <div class='no-results' role='status'>
+                    ⚠️ No reviews found in the dataset for '<strong>{escaped_name}</strong>'. Please try another movie.
+                </div>
+                """, unsafe_allow_html=True)
             else:
                 reviews_text = relevant_reviews['review'].tolist()
                 
@@ -156,8 +169,12 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 total = len(reviews_text)
                 
-                st.markdown(f"### Results for '**{movie_name}**'")
-                st.write(f"Found exactly {total} review(s) mentioning this movie.")
+                st.markdown(f"""
+                <div role="status">
+                    <h3>Results for '<strong>{escaped_name}</strong>'</h3>
+                    <p>Found exactly {total} review(s) mentioning this movie.</p>
+                </div>
+                """, unsafe_allow_html=True)
                 
                 # Display Results
                 col1, col2, col3 = st.columns(3)
@@ -193,5 +210,3 @@ if st.button("🔍 Analyze Sentiment"):
                     st.markdown("<div class='result-negative'>☹️ Overall Negative</div>", unsafe_allow_html=True)
                 else:
                     st.markdown("<div class='result-neutral'>😐 Overall Neutral</div>", unsafe_allow_html=True)
-
-st.markdown("</div>", unsafe_allow_html=True)
