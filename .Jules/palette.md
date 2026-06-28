@@ -1,0 +1,3 @@
+## 2026-06-28 - [Streamlit UX & Accessibility]
+**Learning:** Using `st.form` in Streamlit provides a better UX by enabling "Enter to submit" functionality, which is expected for search inputs. Additionally, manual HTML wrappers for layout (like `div` tags) often break Streamlit's containerized rendering model; using `st.form(border=False)` and targeting `[data-testid="stForm"]` with CSS is a more robust way to apply custom styling like 'cards'.
+**Action:** Use native Streamlit containers like `st.form` or `st.container` for layout grouping, and apply accessibility features like `role="status"` and `html.escape` sanitization within those containers to ensure screen reader support and security.
