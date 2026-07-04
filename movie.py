@@ -1,10 +1,12 @@
 import streamlit as st
 import pandas as pd
 import re
+import html
+import pickle
 import nltk
 from nltk.corpus import stopwords
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.naive_bayes import MultinomialNB
+from sklearn.feature_extraction.text import TfidfVectorizer # noqa: F401
+from sklearn.naive_bayes import MultinomialNB # noqa: F401
 
 nltk.download('stopwords')
 
@@ -99,7 +101,6 @@ def clean_text(text):
     return ' '.join(text)
 
 # ---------- Load Model and Vectorizer ----------
-import pickle
 try:
     with open("model.pkl", "rb") as f:
         model = pickle.load(f)
@@ -115,11 +116,14 @@ st.markdown("<div class='card'>", unsafe_allow_html=True)
 st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form(key='search_form'):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g. Inception, Shutter Island"
+    )
+    submit_button = st.form_submit_button("🔍 Analyze Sentiment")
 
-if st.button("🔍 Analyze Sentiment"):
+if submit_button:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
@@ -155,9 +159,14 @@ if st.button("🔍 Analyze Sentiment"):
                         neu_count += 1
                 
                 total = len(reviews_text)
+                safe_movie_name = html.escape(movie_name)
                 
-                st.markdown(f"### Results for '**{movie_name}**'")
-                st.write(f"Found exactly {total} review(s) mentioning this movie.")
+                st.markdown(f"""
+                <div role="status">
+                    <h3>Results for '<strong>{safe_movie_name}</strong>'</h3>
+                    <p>Found exactly {total} review(s) mentioning this movie.</p>
+                </div>
+                """, unsafe_allow_html=True)
                 
                 # Display Results
                 col1, col2, col3 = st.columns(3)
