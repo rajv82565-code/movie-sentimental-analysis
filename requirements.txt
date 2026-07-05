@@ -2,3 +2,7 @@ streamlit
 pandas
 nltk
 scikit-learn
+playwright
+pytest
+pytest-playwright
+requests
