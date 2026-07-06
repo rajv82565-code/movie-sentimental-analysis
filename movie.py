@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import re
+import html
 import nltk
 from nltk.corpus import stopwords
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -115,20 +116,29 @@ st.markdown("<div class='card'>", unsafe_allow_html=True)
 st.markdown("<div class='title'>🎬 Movie Review Sentiment Analysis</div>", unsafe_allow_html=True)
 st.markdown("<div class='subtitle'>NLP-based Polarity Detection</div><br>", unsafe_allow_html=True)
 
-movie_name = st.text_input(
-    "✍️ Enter a Movie Name"
-)
+with st.form(key="search_form", border=False):
+    movie_name = st.text_input(
+        "✍️ Enter a Movie Name",
+        placeholder="e.g. Inception, Shutter Island, Interstellar"
+    )
+    submit_button = st.form_submit_button("🔍 Analyze Sentiment")
 
-if st.button("🔍 Analyze Sentiment"):
+if submit_button:
     if movie_name.strip() == "":
         st.warning("Please enter a movie name")
     else:
+        safe_movie_name = html.escape(movie_name)
         with st.spinner(f"Searching for reviews mentioning '{movie_name}'..."):
             # Search dataset for reviews containing the movie name
-            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False)]
+            # Use regex=False to prevent crashes with special characters
+            relevant_reviews = df[df['review'].str.contains(movie_name, case=False, na=False, regex=False)]
             
             if len(relevant_reviews) == 0:
-                st.warning(f"No reviews found in the dataset for '{movie_name}'. Please try another movie.")
+                st.markdown(f"""
+                <div role="status" style="background: #451a03; padding: 15px; border-radius: 12px; color: #fdba74; border: 1px solid #9a3412;">
+                    No reviews found in the dataset for '<strong>{safe_movie_name}</strong>'. Please try another movie.
+                </div>
+                """, unsafe_allow_html=True)
             else:
                 reviews_text = relevant_reviews['review'].tolist()
                 
@@ -142,7 +152,6 @@ if st.button("🔍 Analyze Sentiment"):
                 neu_count = 0
                 
                 # We have two classes: likely 0 is negative and 1 is positive
-                # Let's dynamically check classes just in case
                 pos_idx = list(model.classes_).index("positive")
                 neg_idx = list(model.classes_).index("negative")
                 
@@ -156,8 +165,13 @@ if st.button("🔍 Analyze Sentiment"):
                 
                 total = len(reviews_text)
                 
-                st.markdown(f"### Results for '**{movie_name}**'")
-                st.write(f"Found exactly {total} review(s) mentioning this movie.")
+                # ARIA status region for accessibility
+                st.markdown(f"""
+                <div role="status">
+                    <h3 style="color: #38bdf8; margin-bottom: 5px;">Results for '<strong>{safe_movie_name}</strong>'</h3>
+                    <p style="color: #cbd5e1;">Found exactly {total} review(s) mentioning this movie.</p>
+                </div>
+                """, unsafe_allow_html=True)
                 
                 # Display Results
                 col1, col2, col3 = st.columns(3)
