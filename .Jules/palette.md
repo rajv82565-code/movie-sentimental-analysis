@@ -1,0 +1,3 @@
+## 2025-07-08 - Streamlit Micro-UX and Accessibility
+**Learning:** In Streamlit applications, wrapping interactive elements like search inputs in `st.form` is critical for enabling standard 'Enter to submit' keyboard behavior, which significantly improves accessibility and user productivity. Additionally, always sanitize user-provided strings with `html.escape()` before interpolating them into `st.markdown` to prevent XSS vulnerabilities and unintentional layout breakage.
+**Action:** Use `st.form` for all multi-input or search-heavy interfaces and implement sanitization for any user-controlled text rendered via HTML.
